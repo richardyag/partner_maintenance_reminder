@@ -114,3 +114,27 @@ class ResPartner(models.Model):
                     'Recordatorio de mantenimiento creado para %s / %s (en ~%d días, fecha: %s)',
                     partner.name, contract.name, days_ahead, maintenance_date,
                 )
+
+                # ── Aviso por email al cliente (una sola vez por ciclo) ─────────
+                if (
+                    contract.notify_customer
+                    and str(days_ahead) == contract.customer_reminder_days
+                    and contract.customer_notified_date != maintenance_date
+                ):
+                    if partner.email:
+                        template = self.env.ref(
+                            'partner_maintenance_reminder.mail_template_customer_reminder',
+                            raise_if_not_found=False,
+                        )
+                        if template:
+                            template.send_mail(contract.id, force_send=True)
+                            contract.customer_notified_date = maintenance_date
+                            _logger.info(
+                                'Aviso de mantenimiento enviado por email a %s (%s)',
+                                partner.name, partner.email,
+                            )
+                    else:
+                        _logger.warning(
+                            'No se pudo avisar a %s: el contacto no tiene email cargado.',
+                            partner.name,
+                        )

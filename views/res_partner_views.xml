@@ -25,6 +25,9 @@
                             <field name="maintenance_active"/>
                             <field name="last_maintenance_date"/>
                             <field name="next_maintenance_date" readonly="1"/>
+                            <field name="notify_customer"/>
+                            <field name="customer_reminder_days"/>
+                            <field name="customer_notified_date" readonly="1"/>
                             <button
                                 name="action_register_maintenance"
                                 type="object"

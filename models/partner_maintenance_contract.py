@@ -61,6 +61,20 @@ class PartnerMaintenanceContract(models.Model):
         compute='_compute_next_maintenance_date',
         store=True,
     )
+    notify_customer = fields.Boolean(
+        string='Avisar al cliente por email',
+        default=True,
+    )
+    customer_reminder_days = fields.Selection([
+        ('15', '15 días antes'),
+        ('7', '7 días antes'),
+        ('3', '3 días antes'),
+    ], string='Aviso al cliente', default='7', required=True)
+    customer_notified_date = fields.Date(
+        string='Último aviso enviado al cliente',
+        readonly=True,
+        copy=False,
+    )
 
     # ── Cómputo ──────────────────────────────────────────────────────────────
 
@@ -93,6 +107,7 @@ class PartnerMaintenanceContract(models.Model):
         today = fields.Date.today()
         for contract in self:
             contract.last_maintenance_date = today
+            contract.customer_notified_date = False
             contract.partner_id.message_post(
                 body=(
                     'Mantenimiento registrado para <strong>%s</strong> '

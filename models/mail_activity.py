@@ -44,6 +44,7 @@ class MailActivity(models.Model):
 
                 # Actualizar fecha → dispara recompute de next_maintenance_date
                 contract.last_maintenance_date = today
+                contract.customer_notified_date = False
 
                 # Cancelar otras actividades de mantenimiento pendientes de este contrato
                 pending = self.env['mail.activity'].sudo().search([

@@ -1,6 +1,6 @@
 {
     'name': 'Partner Maintenance Reminder',
-    'version': '19.0.3.0.0',
+    'version': '19.0.4.0.0',
     'category': 'Sales/CRM',
     'summary': 'Recordatorios periódicos de mantenimiento preventivo para clientes',
     'description': """
@@ -11,6 +11,7 @@
         - Recordatorios automáticos 7, 3 y 1 día antes del vencimiento
         - Actividades asignadas al responsable, visibles en su panel de trabajo
         - Historial completo en el chatter del contacto
+        - Aviso automático por email al cliente antes de su mantenimiento programado
     """,
     'author': 'Econovex',
     'website': 'https://www.econovex.com',
@@ -19,6 +20,7 @@
     'data': [
         'security/ir.model.access.csv',
         'data/activity_type.xml',
+        'data/mail_template_customer.xml',
         'data/cron.xml',
         'views/res_partner_views.xml',
     ],

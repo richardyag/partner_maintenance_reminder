@@ -87,7 +87,7 @@ class ResPartner(models.Model):
 
                 partner.activity_schedule(
                     'partner_maintenance_reminder.activity_type_maintenance',
-                    date_deadline=maintenance_date,
+                    date_deadline=today,
                     summary=summary,
                     note=(
                         'El cliente <strong>%s</strong> tiene mantenimiento programado '

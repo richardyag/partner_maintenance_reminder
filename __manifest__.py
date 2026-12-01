@@ -1,6 +1,6 @@
 {
     'name': 'Partner Maintenance Reminder',
-    'version': '19.0.4.0.0',
+    'version': '19.0.4.1.0',
     'category': 'Sales/CRM',
     'summary': 'Recordatorios periódicos de mantenimiento preventivo para clientes',
     'description': """

@@ -90,6 +90,10 @@ class PartnerMaintenanceContract(models.Model):
     def action_register_maintenance(self):
         """Marca el mantenimiento como realizado hoy y recalcula la próxima fecha."""
         today = fields.Date.today()
+        activity_type = self.env.ref(
+            'partner_maintenance_reminder.activity_type_maintenance',
+            raise_if_not_found=False,
+        )
         for contract in self:
             contract.last_maintenance_date = today
             contract.partner_id.message_post(
@@ -102,4 +106,15 @@ class PartnerMaintenanceContract(models.Model):
                 ),
                 subtype_xmlid='mail.mt_note',
             )
+            if activity_type:
+                pending = self.env['mail.activity'].search([
+                    ('res_model', '=', 'res.partner'),
+                    ('res_id', '=', contract.partner_id.id),
+                    ('activity_type_id', '=', activity_type.id),
+                    ('summary', 'like', '(%s)' % contract.name),
+                ])
+                if pending:
+                    pending.action_feedback(
+                        feedback='Mantenimiento registrado, aviso cerrado automáticamente.'
+                    )
         return True

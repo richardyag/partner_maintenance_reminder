@@ -69,16 +69,32 @@ class ResPartner(models.Model):
                     day_label, partner.name, contract.name,
                 )
 
-                # Evitar duplicados: ya existe actividad abierta para esta fecha y contrato
+                # Evitar duplicados: ya existe actividad abierta para esta ventana y contrato.
+                # (no se filtra por date_deadline: ahora representa el dia en que se genero
+                # el aviso, no la fecha real de mantenimiento, por lo que cambia cada dia)
                 existing = self.env['mail.activity'].search([
                     ('res_model', '=', 'res.partner'),
                     ('res_id', '=', partner.id),
                     ('activity_type_id', '=', activity_type.id),
-                    ('date_deadline', '=', maintenance_date),
                     ('summary', '=', summary),
                 ], limit=1)
                 if existing:
                     continue
+
+                # Si hay avisos de ventanas anteriores (mas lejanas) para este mismo
+                # contrato, se dan por superados: solo debe quedar visible el mas
+                # proximo a la fecha real de mantenimiento.
+                older = self.env['mail.activity'].search([
+                    ('res_model', '=', 'res.partner'),
+                    ('res_id', '=', partner.id),
+                    ('activity_type_id', '=', activity_type.id),
+                    ('summary', '!=', summary),
+                    ('summary', 'like', '(%s)' % contract.name),
+                ])
+                if older:
+                    older.action_feedback(
+                        feedback='Superado por un aviso de mantenimiento mas proximo.'
+                    )
 
                 responsible = (
                     contract.maintenance_responsible_id

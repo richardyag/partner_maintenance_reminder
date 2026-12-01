@@ -39,11 +39,11 @@
                         string="Vencidos"
                         domain="[('next_maintenance_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
                 <filter name="filter_next_30"
-                        string="Próximos 30 días"
+                        string="Proximos 30 dias"
                         domain="[('next_maintenance_date', '&gt;=', context_today().strftime('%Y-%m-%d')),
                                  ('next_maintenance_date', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
                 <separator/>
-                <group expand="0" string="Agrupar por">
+                <group name="group_by" expand="0" string="Agrupar por">
                     <filter name="group_by_responsible" string="Responsable" context="{'group_by': 'maintenance_responsible_id'}"/>
                     <filter name="group_by_partner" string="Cliente" context="{'group_by': 'partner_id'}"/>
                     <filter name="group_by_interval" string="Frecuencia" context="{'group_by': 'maintenance_interval'}"/>

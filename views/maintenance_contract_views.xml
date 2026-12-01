@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_maintenance_contract_list" model="ir.ui.view">
+        <field name="name">partner.maintenance.contract.list</field>
+        <field name="model">partner.maintenance.contract</field>
+        <field name="arch" type="xml">
+            <list string="Mantenimientos"
+                  default_order="next_maintenance_date asc"
+                  decoration-danger="next_maintenance_date and next_maintenance_date &lt; current_date and maintenance_active"
+                  decoration-muted="not maintenance_active">
+                <field name="partner_id" string="Cliente"/>
+                <field name="name" string="Equipo"/>
+                <field name="maintenance_responsible_id" string="Responsable"/>
+                <field name="maintenance_interval" string="Frecuencia"/>
+                <field name="last_maintenance_date" string="Último mantenimiento"/>
+                <field name="next_maintenance_date" string="Próximo mantenimiento"/>
+                <field name="maintenance_active" string="Activo"/>
+                <button name="action_register_maintenance"
+                        type="object"
+                        string="Registrar hoy"
+                        icon="fa-check"
+                        confirm="¿Confirmar que el mantenimiento de este equipo fue realizado hoy?"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_partner_maintenance_contract_search" model="ir.ui.view">
+        <field name="name">partner.maintenance.contract.search</field>
+        <field name="model">partner.maintenance.contract</field>
+        <field name="arch" type="xml">
+            <search string="Buscar mantenimientos">
+                <field name="partner_id" string="Cliente"/>
+                <field name="name" string="Equipo"/>
+                <field name="maintenance_responsible_id" string="Responsable"/>
+                <filter name="filter_active"
+                        string="Activos"
+                        domain="[('maintenance_active', '=', True)]"/>
+                <filter name="filter_overdue"
+                        string="Vencidos"
+                        domain="[('next_maintenance_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="filter_next_30"
+                        string="Próximos 30 días"
+                        domain="[('next_maintenance_date', '&gt;=', context_today().strftime('%Y-%m-%d')),
+                                 ('next_maintenance_date', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <group expand="0" string="Agrupar por">
+                    <filter name="group_by_responsible" string="Responsable" context="{'group_by': 'maintenance_responsible_id'}"/>
+                    <filter name="group_by_partner" string="Cliente" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_by_interval" string="Frecuencia" context="{'group_by': 'maintenance_interval'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_partner_maintenance_contract" model="ir.actions.act_window">
+        <field name="name">Mantenimientos</field>
+        <field name="res_model">partner.maintenance.contract</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_partner_maintenance_contract_search"/>
+        <field name="context">{'search_default_filter_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No hay contratos de mantenimiento cargados todavía.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_maintenance_root"
+              name="Mantenimientos"
+              sequence="60"/>
+    <menuitem id="menu_maintenance_contracts"
+              name="Contratos de Mantenimiento"
+              parent="menu_maintenance_root"
+              action="action_partner_maintenance_contract"
+              sequence="10"/>
+</odoo>

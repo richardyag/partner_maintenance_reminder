@@ -1,6 +1,6 @@
 {
     'name': 'Partner Maintenance Reminder',
-    'version': '19.0.4.1.0',
+    'version': '19.0.4.2.0',
     'category': 'Sales/CRM',
     'summary': 'Recordatorios periódicos de mantenimiento preventivo para clientes',
     'description': """
@@ -22,6 +22,7 @@
         'data/cron.xml',
         'views/partner_maintenance_import_wizard_views.xml',
         'views/res_partner_views.xml',
+        'views/maintenance_contract_views.xml',
     ],
     'installable': True,
     'application': False,
